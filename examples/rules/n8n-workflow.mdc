@@ -1,0 +1,43 @@
+---
+description: n8n workflow.json 命名、结构与 AI Agent 连接规范
+globs: "**/workflow.json"
+alwaysApply: false
+---
+
+# n8n 工作流 JSON 规范
+
+编辑或生成 `workflow.json` 时必须遵守。
+
+## 命名
+
+- 顶层 `name` 必须以 `cursor-` 开头（例：`cursor-ch7-support-triage`）
+- 节点 `name` 使用英文，建议 PascalCase 或与 n8n 默认一致（如 `Manual Trigger`、`Set Fields`）
+- 同一工作流内节点 `name` 唯一
+
+## 安全
+
+- 禁止在 JSON 中出现明文：`apiKey`、`secret`、`token`、`password`、`Bearer `
+- 凭据通过 n8n Credentials 配置；JSON 中仅允许 `credentials` 引用 `{ "id": "...", "name": "..." }` 占位
+- 禁止将 `.env` 内容写入 workflow.json
+
+## 结构与连接
+
+- 必须包含合法 `nodes` 数组与 `connections` 对象
+- `connections` 的 key 必须与 `nodes[].name` 完全一致
+- 每个可执行流必须有且仅有一个主触发器（Manual Trigger、Webhook、Schedule 等之一）
+- 推荐包含 `settings.executionOrder: "v1"`
+
+## AI Agent 节点（LangChain）
+
+若包含 `@n8n/n8n-nodes-langchain.agent` 或等效 AI Agent 节点：
+
+- 必须有 **Chat Model** 子节点（如 `lmChatDeepSeek`）通过 `ai_languageModel` 连到 Agent
+- 工具节点通过 `tools` 连到 Agent，**不得**绕过 Agent 直连下游业务节点
+- 需要结构化输出时，Agent 开启 Require Specific Output Format，并连接 Structured Output Parser
+
+## 导入前自检
+
+- [ ] `name` 以 `cursor-` 开头
+- [ ] 无硬编码密钥
+- [ ] connections 与 nodes.name 一致
+- [ ] 触发器可达所有必要分支
