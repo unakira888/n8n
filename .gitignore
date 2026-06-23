@@ -1,6 +1,13 @@
 .env
 .cursor/
 
+# 本地项目与教程（不上传 GitHub）
+README-adops.md
+README-20260618.md
+TUTORIAL.md
+workflow.json
+utils/
+
 # 临时调试产物
 _*.txt
 _tmp_*

@@ -18,8 +18,8 @@
 
 ### 你是「分享者」（把配置给别人）
 
-1. 打开文件夹 `E:\CursorPrac`（或你放项目的那个目录）
-2. 把整个文件夹 **压缩成 zip**（右键 → 发送到 → 压缩文件夹）
+1. 打开本仓库根目录（克隆或解压后的文件夹，含 `examples/`）
+2. 选中 **`examples/`**、**`.env.example`**、**`README.md`** 压缩成 zip（或压缩整个仓库根目录）
 3. 用微信 / 邮件 / 网盘 把 zip 发给对方
 4. 同时把本文件 `examples/CURSOR-5MIN-SETUP.md` 发过去（zip 里已包含，可不再单独发）
 
@@ -47,24 +47,16 @@ CURSOR-5MIN-SETUP.md 在 examples/ 里
 就是 GitHub / GitLab 等网站上的一个链接，形如：
 
 ```text
-https://github.com/你的用户名/CursorPrac.git
+https://github.com/unakira888/n8n.git
 ```
 
-别人用这个链接可以把整个项目下载到电脑。  
-**你现在的 `E:\CursorPrac` 只在本地，还没有上传到 GitHub，所以没有这个地址。** 不影响使用方式 A 分享。
+别人用这个链接可以把整个项目下载到电脑。
 
-若以后想要仓库地址：
-
-1. 注册 [GitHub](https://github.com/) 账号
-2. 网站右上角 **+** → **New repository** → 起名 `CursorPrac` → Create
-3. 页面上会显示 **HTTPS 地址**（就是仓库地址）
-4. 在本机项目里按 GitHub 提示 `git push` 上传（需要时再学即可）
-
-克隆命令（**只有对方给了仓库地址**才用）：
+克隆命令：
 
 ```bash
-git clone https://github.com/某人/CursorPrac.git
-cd CursorPrac
+git clone https://github.com/unakira888/n8n.git
+cd n8n
 ```
 
 然后用 Cursor **Open Folder** 打开该文件夹，从 **「第 1 步」** 继续。
@@ -245,11 +237,11 @@ Copy-Item examples/mcp.json .cursor/mcp.json
 
 ## 分享给别人时，你需要给的三样东西
 
-1. **zip 压缩包**（整个项目文件夹，至少含 `examples/` 和 `.env.example`）— **不用 Git 就这样发**
+1. **zip 压缩包**（至少含 `examples/` 和 `.env.example`）
 2. **本文件** `examples/CURSOR-5MIN-SETUP.md`（zip 里已有可不再单独发）
 3. **密钥说明**：API Key、Webhook URL 各自填自己的，不要发 `.env` 真值
 
-> 若已上传到 GitHub，也可以只发 **仓库地址**（见上文「方式 B」），代替 zip。
+> 也可以直接发 **GitHub 地址**：`https://github.com/unakira888/n8n.git`
 
 ---
 
