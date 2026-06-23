@@ -34,6 +34,6 @@ description: >-
 ## 约束
 
 - Summary 聚焦「why」，不要堆砌文件列表
-- Test plan 必须可手动执行；涉及 n8n 时写明 Import / Execute / Webhook 步骤
+- Test plan 必须可手动执行；涉及 n8n 时写明 Import / Activate / toolWorkflow 自引用 / E2E 步骤
 - 不要编造未发生的测试
 - 若 diff 为空，说明当前无改动，不要虚构 PR 内容

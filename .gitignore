@@ -1,2 +1,10 @@
 .env
 .cursor/
+
+# 临时调试产物
+_*.txt
+_tmp_*
+.exec*.json
+.exec*.txt
+scripts/_tmp_*
+scripts/__pycache__/

@@ -1,7 +1,8 @@
 # Cursor Agent 系统教程 · 概念与操作详解
 
-> **配套文档：** 练手案例、子任务打钩与章节验收清单以 [`README.md`](./README.md) 为准。  
-> 本文档展开各章**概念、操作步骤、原理与排错**，与 README 同步维护。
+> **配套文档：** 练手案例、子任务打钩与章节验收清单以 [`README-20260618.md`](./README-20260618.md) 为准（教程归档，2026-06-18）。  
+> 当前活跃项目见 [`README.md`](./README.md)。
+> 本文档展开各章**概念、操作步骤、原理与排错**，与 `README-20260618.md` 同步维护。
 
 ---
 
@@ -9,7 +10,8 @@
 
 | 文件 | 职责 |
 |------|------|
-| `README.md` | 入口、进度追踪、练手案例、验收打钩 |
+| `README.md` | 当前活跃项目（运营投流监控 Agent） |
+| `README-20260618.md` | 教程入口、进度追踪、练手案例、验收打钩（归档） |
 | `TUTORIAL.md` | 本文件：概念深度、界面操作、n8n 衔接原理 |
 | `examples/` | 可复制模板（Rules / Skills / MCP / 子代理） |
 | `workflow.json` | n8n 可导入工作流产物（随章节演进） |
@@ -233,21 +235,36 @@ sequenceDiagram
 
 ### 4.3 n8n Webhook 测试
 
+n8n Webhook 有两套 URL（详见 README「Webhook Test URL 与 Production URL」附录）：
+
+| 模式 | URL | 前提 |
+|------|-----|------|
+| **Test** | `https://你的域名/webhook-test/{path}` | 打开工作流，Webhook 节点 **Listen for test event** |
+| **Production** | `https://你的域名/webhook/{path}` | 工作流 **Active** |
+
+**练习阶段（未 Activate / 未 Publish）推荐 Test URL。**
+
 **n8n 侧：**
 
-1. 添加 Webhook 节点，Method=`POST`，Path 自定（如 `cursor-test`）
-2. **Activate** 工作流
-3. 复制 **Production URL**
+1. 添加 Webhook 节点，Method=`POST`，Path 自定（如 `support-form` 或 `cursor-test`）
+2. **Test 模式：** 点 Webhook 节点 **Listen for test event**
+3. **Production 模式：** **Activate** 工作流，使用 Production URL
 
-**Cursor 侧（终端或 Agent）：**
+**Cursor 侧（PowerShell 示例，Test URL）：**
+
+```powershell
+Invoke-RestMethod -Uri "https://webn8n.panlusion.com/webhook-test/support-form" -Method POST -ContentType "application/json" -Body '{"ticketId":"T-001","email":"a@example.com","message":"无法开具发票"}'
+```
+
+**curl 等价（Production URL，需 Activate）：**
 
 ```bash
-curl -X POST "http://localhost:5678/webhook/cursor-test" \
+curl -X POST "https://你的域名/webhook/cursor-test" \
   -H "Content-Type: application/json" \
   -d '{"event":"cursor-mcp-test"}'
 ```
 
-**环境变量：** 复制 `.env.example` 为 `.env`（勿提交 Git），填入 `N8N_WEBHOOK_TEST_URL`。
+**环境变量：** 复制 `.env.example` 为 `.env`，`N8N_WEBHOOK_TEST_URL` 填你实际使用的 URL（Test 或 Production）。
 
 ### 4.4 n8n Public API 要点
 

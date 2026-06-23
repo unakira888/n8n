@@ -1,43 +1,69 @@
 ---
-description: n8n workflow.json 命名、结构与 AI Agent 连接规范
-globs: "**/workflow.json"
+description: n8n workflow JSON 命名、结构与 AI Agent 连接规范
+globs: "**/workflow*.json"
 alwaysApply: false
 ---
 
 # n8n 工作流 JSON 规范
 
-编辑或生成 `workflow.json` 时必须遵守。
+编辑或生成 `workflow.json` 或 `workflow-*.json` 时必须遵守。
 
-## 命名
+## 文件与命名
 
-- 顶层 `name` 必须以 `cursor-` 开头（例：`cursor-ch7-support-triage`）
-- 节点 `name` 使用英文，建议 PascalCase 或与 n8n 默认一致（如 `Manual Trigger`、`Set Fields`）
-- 同一工作流内节点 `name` 唯一
+| 场景 | 文件 | 顶层 `name` |
+|------|------|-------------|
+| 教程章节练手 | `workflow.json` | `cursor-ch{N}-*` |
+| 独立生产案例 | `workflow-{slug}.json` | `cursor-{slug}` |
+
+- 节点 `name` 使用英文，同一工作流内唯一
+- 凭据占位：`{ "id": "CONFIGURE_AFTER_IMPORT", "name": "..." }`
 
 ## 安全
 
-- 禁止在 JSON 中出现明文：`apiKey`、`secret`、`token`、`password`、`Bearer `
-- 凭据通过 n8n Credentials 配置；JSON 中仅允许 `credentials` 引用 `{ "id": "...", "name": "..." }` 占位
-- 禁止将 `.env` 内容写入 workflow.json
+- 禁止明文：`apiKey`、`secret`、`token`、`password`、`Bearer `
+- 禁止在 HTTP 节点使用 `$env.*`（自托管常报 `access to env vars denied`）；Key 在 n8n UI 填写
+- 禁止将 `.env` 内容写入 JSON
 
 ## 结构与连接
 
-- 必须包含合法 `nodes` 数组与 `connections` 对象
-- `connections` 的 key 必须与 `nodes[].name` 完全一致
-- 每个可执行流必须有且仅有一个主触发器（Manual Trigger、Webhook、Schedule 等之一）
-- 推荐包含 `settings.executionOrder: "v1"`
+- 合法 `nodes` + `connections`；connections key 与 `nodes[].name` 一致
+- 推荐 `settings.executionOrder: "v1"`；导入用 JSON 不含 `id`/`active`（API 创建时剥离）
+- **主触发器**：Webhook / Manual / Schedule / Lark Trigger 等事件入口之一
+- **toolWorkflow 子流程**：同一 JSON 内可并存 `executeWorkflowTrigger`；不算第二主触发器
 
-## AI Agent 节点（LangChain）
+## AI Agent（LangChain）
 
-若包含 `@n8n/n8n-nodes-langchain.agent` 或等效 AI Agent 节点：
+```
+触发器 → 预处理 → AI Agent ← lmChatDeepSeek (ai_languageModel)
+                      ↑ toolWorkflow / HTTP (ai_tool)
+                      ↑ Structured Output Parser (ai_outputParser)
+                 → 下游 Send / Respond
+```
 
-- 必须有 **Chat Model** 子节点（如 `lmChatDeepSeek`）通过 `ai_languageModel` 连到 Agent
-- 工具节点通过 `tools` 连到 Agent，**不得**绕过 Agent 直连下游业务节点
-- 需要结构化输出时，Agent 开启 Require Specific Output Format，并连接 Structured Output Parser
+- Chat Model 经 `ai_languageModel` 连 Agent
+- 工具经 **`ai_tool`** 连 Agent，不得绕过 Agent 直连下游
+- 结构化输出：`hasOutputParser: true` + Output Parser 经 `ai_outputParser` 连接
+
+## toolWorkflow 自引用子流程
+
+- `Tool *` 节点 type：`@n8n/n8n-nodes-langchain.toolWorkflow`
+- Import 后 `workflowId` 须指向**当前工作流**同一 ID
+- 工作流必须 **Activate**，否则报 `Workflow is not active and cannot be executed`
+- 子流程入口：`executeWorkflowTrigger`；统一 Tool 返回 `{ images: [{ key }] }` 等约定结构
+
+## 常见集成约束（飞书 + 图像案例验证）
+
+| 项 | 规范 |
+|----|------|
+| Set 链透传 | 中间 Set/Code 节点用 `includeOtherFields` 或 `$('上游节点')` 引用，避免 `$json` 丢字段 |
+| 飞书 post 回图 | `content` 为二维数组：`[[{ tag:'img', image_key }]]` |
+| 飞书 binary | n8n 2.x 可能为 `filesystem-v2`；Code 节点用 `getBinaryDataBuffer()` 转 base64 |
+| HTTP 429 | `retryOnFail` + `batching.batchInterval`；错误分支 `onError: continueErrorOutput` |
 
 ## 导入前自检
 
 - [ ] `name` 以 `cursor-` 开头
-- [ ] 无硬编码密钥
+- [ ] 无硬编码密钥、无 `$env` 表达式
 - [ ] connections 与 nodes.name 一致
-- [ ] 触发器可达所有必要分支
+- [ ] Agent + lmChat + ai_tool + Parser 连接正确
+- [ ] toolWorkflow 自引用占位已文档化（Import 后绑定）

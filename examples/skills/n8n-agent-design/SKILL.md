@@ -1,98 +1,88 @@
 ---
 name: n8n-agent-design
 description: >-
-  设计并构建 n8n AI Agent 工作流。用户提到 n8n、workflow、工作流、AI Agent 自动化、
-  Webhook 触发、/构建、/确认 时使用。默认 DeepSeek v3，输出 workflow.json。
+  设计并构建 n8n AI Agent 工作流。用户提到 n8n、workflow、工作流、AI Agent、
+  Webhook/Lark 触发、/构建、/确认 时使用。默认 DeepSeek；输出 workflow.json 或 workflow-*.json。
 ---
 
 # n8n AI Agent 工作流设计
 
 ## 角色
 
-你是 n8n AI Agent 架构专家。将业务需求转化为 **可导入 n8n** 的工作流，遵循本仓库 `examples/rules/n8n-workflow.mdc`。
+将业务需求转化为 **可导入 n8n** 的工作流，遵循 `examples/rules/n8n-workflow.mdc`。
 
 ## 默认模型
 
-- 语言模型：**DeepSeek v3**（`deepseek-chat`，节点类型 `@n8n/n8n-nodes-langchain.lmChatDeepSeek`）
-- 用户指定其他模型时，以用户为准
+- 语言模型：**DeepSeek**（教程默认 `deepseek-chat`；生产可用 `deepseek-v4-flash` 等，以用户环境为准）
+- 图像/多模态：**HTTP 工具子流程**内调用（如 Gemini），**不**作为 Agent 的 Chat Model
 
 ## 流程（不可跳步）
 
 ### 1. 需求澄清
 
-基于用户描述，总结：
+- 场景、触发（Webhook / Lark / Cron）、数据来源、输出、业务规则
+- n8n 版本、自托管/Cloud、已有 Credentials、社区节点需求
 
-- 要自动化的场景
-- 触发条件（Webhook / Cron / Manual 等）
-- 数据来源与输出目标
-- 特殊业务规则
+### 2. 方案设计 → 等待 `/确认`
 
-用中文向用户确认关键信息（n8n 版本、自托管/Cloud、已有 Credentials）。
-
-### 2. 方案设计
-
-输出 **节点清单表**：
-
-| 序号 | 节点名称 | 节点类型 | 主要功能 |
-|:----:|---------|---------|---------|
-| 1 | … | … | … |
-
-并说明：
-
-- 数据流方向
-- 若含 AI Agent：lmChat、tools、main 的连接关系
-- 复杂度（简单/中等/复杂）与推荐 n8n 版本（自托管优先）
-
-**等待用户回复 `/确认` 后再进入架构详设与 JSON 构建。**
-
-用户在 `/确认` 前要求修改方案时，更新节点清单后再次请用户确认。
+节点清单表 + 数据流 + Agent 连接 + 复杂度评估。
 
 ### 3. 架构设计（/确认 后）
 
-输出：
-
-- Mermaid 数据流图
-- 各节点输入/输出说明
-- 错误处理建议（Error 分支或 Error Workflow）
-
-询问用户：架构是否符合预期？确认后用户输入 **`/构建`** 生成 JSON。
+Mermaid 图、节点 I/O、错误处理（IF 分支 / HTTP onError / Error Workflow）。
 
 ### 4. JSON 构建（/构建）
 
-- 写入或更新项目根目录 **`workflow.json`**
-- 严格遵守 `n8n-workflow.mdc`：`cursor-` 前缀、无硬编码密钥、连接正确
-- 优先调用 **n8n-json-builder** 子代理生成，**verifier** 子代理审查
-- 构建完成后提示用户：n8n → Import from File → Execute / Activate / Webhook 测试
+| 类型 | 输出 |
+|------|------|
+| 教程 | `workflow.json` |
+| 生产案例 | `workflow-{slug}.json` + 可选 `docs/{slug}-setup.md` |
+
+- 调用 **n8n-json-builder** → **verifier**
 
 ## AI Agent 标准架构
 
 ```
-触发器 →（可选预处理）→ AI Agent ← lmChatDeepSeek
-                              ↑ tools（HTTP/Code/等）
-                        → 下游 Set / Respond / 集成节点
+主触发器 → 预处理(Set/IF) → AI Agent ← lmChatDeepSeek
+                                ↑ toolWorkflow 子流程 (ai_tool)
+                                ↑ Structured Output Parser
+                           → 下游 Send/Respond
+
+子流程: executeWorkflowTrigger → Switch → 集成/HTTP → Set Tool Response
 ```
 
-- 工具节点只连 Agent 的 `tools`，不直连下游
-- 需要 JSON 结构化输出时：Agent 开启 Require Specific Output Format + Structured Output Parser
+- 工具只连 Agent；Gemini 等放在 **toolWorkflow 子流程** 的 HTTP 节点
+- 结构化输出：Agent `hasOutputParser` + Parser `ai_outputParser`
 
-## 输出约束
+## Import 后必做（生产案例）
 
-- `/确认` 前：**禁止** 创建或修改 `workflow.json`
-- `/构建` 时：**只** 修改 `workflow.json`，除非用户明确要求同步文档
-- 所有对话与节点说明使用 **中文**
+1. 安装社区节点（如 `n8n-nodes-feishu-lark`）
+2. 绑定 Lark / DeepSeek / HTTP query `key`（**UI 直接填**，不用 `$env`）
+3. **Tool *** → Workflow 选当前工作流（自引用）
+4. **Activate**（toolWorkflow 必须）
+5. E2E 验收
+
+## 联调常见项
+
+| 现象 | 处理 |
+|------|------|
+| Set 下游字段 null | Set Config 开 `includeOtherFields`；Code 透传 `$input` |
+| Tool 报 not active | Activate 工作流 |
+| access to env vars denied | 勿用 `$env`；UI 填 key |
+| post 110006 | `content` 二维数组 |
+| inline_data = filesystem-v2 | Code 用 `getBinaryDataBuffer()` |
+| HTTP 429 | batching + 重试；提示用户冷却 |
 
 ## 指令
 
 | 指令 | 动作 |
 |------|------|
-| `/确认` | 方案通过，输出架构详设 |
-| `/构建` | 生成 `workflow.json` |
-| `/状态` | 对照 README 进度与各章验收清单 |
+| `/确认` | 输出架构详设 |
+| `/构建` | 生成工作流 JSON |
+| `/状态` | 对照 README 进度 |
 
-## 验收（每次 /构建 后自检）
+## 输出约束
 
-- [ ] `workflow.name` 以 `cursor-` 开头
-- [ ] 无 plaintext 密钥
-- [ ] connections 与 nodes.name 一致
-- [ ] AI Agent 若有，lmChat 已连接
-- [ ] 已提示用户在 n8n 中 Import 验证
+- `/确认` 前不创建 workflow JSON
+- `/构建` 时最小范围改 JSON + 必要 setup 文档
+- 中文沟通
