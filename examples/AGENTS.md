@@ -4,7 +4,7 @@
 
 ## 安装
 
-按 [`CURSOR-5MIN-SETUP.md`](./CURSOR-5MIN-SETUP.md) 逐步操作（约 5 分钟）。
+按 [`CURSOR-5MIN-SETUP.md`](./CURSOR-5MIN-SETUP.md) 操作：Git 克隆仓库 → 复制 `examples/` 到 `.cursor/`（约 10 分钟，含首次安装 Git）。
 
 ## Cursor 与 n8n 分工
 

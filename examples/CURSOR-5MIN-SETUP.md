@@ -1,65 +1,7 @@
-# Cursor 配套配置 · 5 分钟安装清单
+# Cursor 配套配置 · Git 安装指南
 
-> 把本项目的 **Rules / Skills / 子代理 / MCP** 装到自己的 Cursor 里。  
-> **不会 Git 也没关系** — 看下面「方式 A」即可。
-
----
-
-## 先选一种拿文件的方式
-
-| 方式 | 适合谁 | 需要 Git？ |
-|------|--------|:----------:|
-| **A. 复制文件夹 / 发 zip** | 新手、同事之间传配置 | 否 |
-| **B. Git 克隆** | 团队长期协作、有 GitHub 账号 | 是 |
-
----
-
-## 方式 A：不用 Git（推荐新手）
-
-### 你是「分享者」（把配置给别人）
-
-1. 打开本仓库根目录（克隆或解压后的文件夹，含 `examples/`）
-2. 选中 **`examples/`**、**`.env.example`**、**`README.md`** 压缩成 zip（或压缩整个仓库根目录）
-3. 用微信 / 邮件 / 网盘 把 zip 发给对方
-4. 同时把本文件 `examples/CURSOR-5MIN-SETUP.md` 发过去（zip 里已包含，可不再单独发）
-
-**至少要包含这些目录/文件：**
-
-```text
-examples/          ← Rules、Skills、MCP 模板（必带）
-.env.example       ← 环境变量模板（必带）
-CURSOR-5MIN-SETUP.md 在 examples/ 里
-```
-
-### 你是「接收者」（别人发给你 zip）
-
-1. 解压 zip 到任意位置，例如 `D:\CursorPrac`
-2. 打开 **Cursor** → 菜单 **File → Open Folder** → 选解压后的 `CursorPrac` 文件夹
-3. 从下面 **「第 1 步」** 开始做（复制 `examples` → `.cursor`）
-
-> **项目根目录** = 能看到 `examples` 文件夹、`README.md` 的那一层，不是 `examples` 里面。
-
----
-
-## 方式 B：用 Git 克隆（可选，团队用）
-
-**「仓库地址」是什么？**  
-就是 GitHub / GitLab 等网站上的一个链接，形如：
-
-```text
-https://github.com/unakira888/n8n.git
-```
-
-别人用这个链接可以把整个项目下载到电脑。
-
-克隆命令：
-
-```bash
-git clone https://github.com/unakira888/n8n.git
-cd n8n
-```
-
-然后用 Cursor **Open Folder** 打开该文件夹，从 **「第 1 步」** 继续。
+> 从 GitHub 克隆本仓库，把 **Rules / Skills / 子代理 / MCP** 装到自己的 Cursor 项目里。  
+> 仓库地址：**https://github.com/unakira888/n8n.git**
 
 ---
 
@@ -74,22 +16,92 @@ cd n8n
 
 ---
 
-## 第 0 步：准备（1 分钟）
+## 第 1 步：安装 Git（首次使用才需要）
 
-- [ ] 已安装 [Cursor](https://cursor.com/)
-- [ ] 项目已在电脑上（**方式 A：解压 zip** 或 **方式 B：git clone**）
-- [ ] 用 Cursor **Open Folder** 打开了**项目根目录**（能看到 `examples` 文件夹）
+- [ ] 打开 [https://git-scm.com/download/win](https://git-scm.com/download/win) 下载并安装 Git for Windows
+- [ ] 安装时一路 **Next** 即可（默认选项够用）
+- [ ] 安装完成后，打开 **PowerShell** 或 **Cursor 内置终端**，输入：
 
-> **Windows 用户：** 在 Cursor 里按 `` Ctrl+` `` 打开终端，确认当前目录是项目根。  
-> **macOS / Linux 用户：** 用文末「附录：Bash 一键命令」。
+```powershell
+git --version
+```
+
+- [ ] 能看到类似 `git version 2.x.x` 即表示安装成功
 
 ---
 
-## 第 1 步：复制 Rules / Skills / 子代理（2 分钟）
+## 第 2 步：克隆仓库到本地
 
-在 **仓库根目录** 打开终端，执行：
+### 2.1 选一个存放目录
 
-### Windows（PowerShell）
+例如你想放在 `D:\Projects`，先进入该目录：
+
+```powershell
+cd D:\Projects
+```
+
+> 若目录不存在，先创建：`New-Item -ItemType Directory -Force -Path D:\Projects`
+
+### 2.2 执行克隆
+
+```powershell
+git clone https://github.com/unakira888/n8n.git
+```
+
+- [ ] 命令结束后，当前目录下出现 **`n8n`** 文件夹
+
+### 2.3 进入仓库
+
+```powershell
+cd n8n
+```
+
+### 2.4 确认文件齐全
+
+```powershell
+Get-ChildItem
+```
+
+应至少看到：
+
+```text
+examples/       ← Rules、Skills、子代理、MCP 模板
+.env.example    ← 环境变量模板
+README.md       ← 仓库说明
+```
+
+- [ ] 能看到 `examples` 文件夹
+
+---
+
+## 第 3 步：用 Cursor 打开仓库
+
+1. 启动 **Cursor**
+2. 菜单 **File → Open Folder…**（或 **文件 → 打开文件夹**）
+3. 选择刚才克隆的 **`n8n`** 文件夹（例如 `D:\Projects\n8n`）
+4. 若弹出「是否信任此文件夹」，点 **Yes / 信任**
+
+- [ ] Cursor 左侧文件树能看到 `examples`、`README.md`
+
+> **项目根目录** = 能看到 `examples` 文件夹的那一层，不是 `examples` 里面。
+
+---
+
+## 第 4 步：复制配置到 `.cursor/`（核心步骤）
+
+`examples/` 是**模板**；复制到 `.cursor/` 后 Cursor 才会真正读取。
+
+### 4.1 打开终端
+
+在 Cursor 里按 **Ctrl + `**（反引号）打开终端，确认路径在仓库根目录（提示符含 `n8n`）。
+
+若不在，先执行：
+
+```powershell
+cd D:\Projects\n8n    # 改成你的实际路径
+```
+
+### 4.2 创建目录并复制（Windows PowerShell）
 
 ```powershell
 New-Item -ItemType Directory -Force -Path .cursor/rules, .cursor/skills/pr-description, .cursor/skills/n8n-agent-design, .cursor/agents | Out-Null
@@ -99,7 +111,13 @@ Copy-Item examples/skills/n8n-agent-design/SKILL.md .cursor/skills/n8n-agent-des
 Copy-Item examples/agents/*.md .cursor/agents/
 ```
 
-### 复制完成后，目录应类似：
+### 4.3 检查复制结果
+
+```powershell
+Get-ChildItem -Recurse .cursor
+```
+
+目录应类似：
 
 ```text
 .cursor/
@@ -120,13 +138,13 @@ Copy-Item examples/agents/*.md .cursor/agents/
 
 ---
 
-## 第 2 步：配置环境变量（30 秒）
+## 第 5 步：配置环境变量
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-用编辑器打开 `.env`，按需填写（本地 n8n 可先保持默认）：
+用 Cursor 打开 `.env`，按需修改（本地 n8n 可先保持默认）：
 
 ```env
 N8N_BASE_URL=http://localhost:5678
@@ -134,67 +152,61 @@ N8N_WEBHOOK_TEST_URL=http://localhost:5678/webhook-test/your-path
 N8N_API_KEY=
 ```
 
-- [ ] 已有 `.env` 文件（**勿提交 Git**）
-- [ ] 若暂不做 n8n 联调，可先留空 `N8N_API_KEY`
+- [ ] 已有 `.env` 文件
+- [ ] **不要**把 `.env` 提交到 Git（仓库已忽略该文件）
+- [ ] 若暂不做 n8n 联调，`N8N_API_KEY` 可留空
 
 ---
 
-## 第 3 步：配置 MCP（可选，1 分钟）
+## 第 6 步：配置 MCP（可选）
 
 仅当你需要 Agent 调用外部 HTTP 工具时做这一步。
 
-### 3.1 安装 Python 依赖
+### 6.1 安装 Python 依赖
 
 ```powershell
 pip install mcp-server-fetch
 ```
 
-### 3.2 写入 MCP 配置
+- [ ] `pip` 命令可用；若报错，先安装 [Python](https://www.python.org/downloads/) 并勾选 **Add to PATH**
 
-**方式 A（推荐，跟项目走）：** 复制模板到项目
+### 6.2 复制 MCP 配置
 
 ```powershell
 Copy-Item examples/mcp.json .cursor/mcp.json
 ```
 
-**方式 B：** Cursor **Settings → MCP**，把 `examples/mcp.json` 里 `mcpServers` 段合并进去。
+### 6.3 重载 Cursor 并检查
 
-### 3.3 重载并检查
+1. **Ctrl + Shift + P** → 输入 **Developer: Reload Window** → 回车
+2. 打开 **Settings → MCP**
+3. 确认 `fetch` 状态为 **Connected**（绿色）
 
-- [ ] Cursor 命令面板（`Ctrl+Shift+P`）→ **Developer: Reload Window**
-- [ ] **Settings → MCP** 里 `fetch` 显示 **Connected**（绿色）
-- [ ] 若 Error，点 **Show Output** 看是否缺 Python 或包未安装
+- [ ] MCP `fetch` 已 Connected
+- [ ] 若 Error，点 **Show Output**，常见原因：未装 `mcp-server-fetch` 或 `python` 不在 PATH
 
 ---
 
-## 第 4 步：验证是否生效（1 分钟）
+## 第 7 步：验证是否生效
 
-### 4.1 Rule 是否生效
+### 7.1 检查 Rules
 
-1. 在 Cursor 打开任意 `.ts` 或项目文件
-2. **Settings → Rules**，应能看到项目 Rules（如 `coding-standards`、`n8n-workflow`）
+1. **Settings → Rules**
+2. 应能看到项目 Rules（如 `coding-standards`、`n8n-workflow`）
 
 - [ ] 能看到项目 Rules
 
-### 4.2 Skill 是否生效
+### 7.2 检查 Skills
 
 在 Agent 对话里输入：
-
-```text
-/状态
-```
-
-或描述 n8n 相关需求，例如：
 
 ```text
 帮我设计一个 Webhook 触发的 n8n AI Agent 工作流
 ```
 
-- [ ] Agent 能识别 n8n 相关 Skill（会按 `/确认` → `/构建` 流程引导）
+- [ ] Agent 会按 n8n 相关 Skill 引导（如 `/确认` → `/构建` 流程）
 
-### 4.3 子代理（进阶，可选）
-
-生成 workflow JSON 后，可说：
+### 7.3 检查子代理（可选）
 
 ```text
 请用 verifier 子代理检查 workflow.json
@@ -206,50 +218,69 @@ Copy-Item examples/mcp.json .cursor/mcp.json
 
 ## 完成 ✅
 
-全部打勾后，你已有与分享者一致的 Cursor Agent 配置。
+全部打勾后，Cursor Agent 配置已就绪。
 
-**常用指令（在本项目 Chat 里）：**
+**常用指令：**
 
 | 指令 | 作用 |
 |------|------|
 | `/确认` | 认可方案，进入架构设计 |
-| `/构建` | 生成或更新 `workflow.json` |
-| `/状态` | 查看 README 进度 |
+| `/构建` | 生成或更新 workflow JSON |
+| `/状态` | 查看当前项目进度 |
 
-**延伸阅读：**
-
-- 项目约定：[`AGENTS.md`](./AGENTS.md)
-- 概念详解：[`../TUTORIAL.md`](../TUTORIAL.md)
+**延伸阅读：** [`AGENTS.md`](./AGENTS.md)
 
 ---
 
-## 常见问题（30 秒排查）
+## 以后如何更新配置
+
+当仓库有更新时，在本地 `n8n` 目录执行：
+
+```powershell
+git pull
+```
+
+然后**重新执行第 4 步**（把 `examples/` 再复制到 `.cursor/`），因为 `.cursor/` 不会随 `git pull` 自动更新。
+
+若你改过 `.cursor/` 里的文件，`git pull` 前建议先备份 `.cursor/`。
+
+---
+
+## 分享给别人
+
+只需发 **仓库地址** 和 **本文件链接**：
+
+```text
+https://github.com/unakira888/n8n.git
+```
+
+安装步骤：克隆 → 打开 Cursor → 按本文第 4～7 步操作。  
+**密钥**（API Key、Webhook URL）各自填写，不要分享 `.env` 文件。
+
+---
+
+## 常见问题
 
 | 现象 | 处理 |
 |------|------|
+| `git clone` 要登录 | 用 GitHub 账号；HTTPS 推送/拉取需 Personal Access Token 或 [GitHub Desktop](https://desktop.github.com/) |
+| `git clone` 很慢 | 检查网络；可试 GitHub Desktop 图形界面克隆 |
 | Rule 不生效 | 确认 `.cursor/rules/*.mdc` 存在；Reload Window |
 | Skill 不被选用 | 确认路径是 `.cursor/skills/<名>/SKILL.md`，不是 `examples/` |
-| MCP 报 Error | `pip install mcp-server-fetch`；确认 `python` 在 PATH 里 |
-| 子代理找不到 | 确认文件在 `.cursor/agents/`，文件名与 Agent 配置一致 |
-| `.env` 被 Git 跟踪 | 不要 `git add .env`；只提交 `.env.example` |
+| MCP 报 Error | `pip install mcp-server-fetch`；终端执行 `python --version` 确认 Python 可用 |
+| 子代理找不到 | 确认文件在 `.cursor/agents/` |
+| `.env` 被 Git 跟踪 | 不要 `git add .env`；只保留 `.env.example` 在仓库里 |
 
 ---
 
-## 分享给别人时，你需要给的三样东西
+## 附录：macOS / Linux / Git Bash 一键命令
 
-1. **zip 压缩包**（至少含 `examples/` 和 `.env.example`）
-2. **本文件** `examples/CURSOR-5MIN-SETUP.md`（zip 里已有可不再单独发）
-3. **密钥说明**：API Key、Webhook URL 各自填自己的，不要发 `.env` 真值
-
-> 也可以直接发 **GitHub 地址**：`https://github.com/unakira888/n8n.git`
-
----
-
-## 附录：Bash 一键命令（macOS / Linux / Git Bash）
-
-在仓库根目录执行：
+克隆并进入仓库后，在**仓库根目录**执行：
 
 ```bash
+git clone https://github.com/unakira888/n8n.git
+cd n8n
+
 mkdir -p .cursor/rules .cursor/skills/pr-description .cursor/skills/n8n-agent-design .cursor/agents
 cp examples/rules/*.mdc .cursor/rules/
 cp examples/skills/pr-description/SKILL.md .cursor/skills/pr-description/
@@ -260,4 +291,4 @@ cp examples/mcp.json .cursor/mcp.json   # 可选：MCP
 pip install mcp-server-fetch            # 可选：MCP 依赖
 ```
 
-然后 **Reload Window**，按上文第 4 步验收。
+然后用 Cursor **Open Folder** 打开 `n8n`，**Reload Window**，按上文第 7 步验收。

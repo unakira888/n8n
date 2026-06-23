@@ -6,9 +6,10 @@
 
 ## 快速开始
 
-1. 克隆本仓库（或 Download ZIP）
-2. 打开 **[examples/CURSOR-5MIN-SETUP.md](examples/CURSOR-5MIN-SETUP.md)**，按清单把 `examples/` 复制到 `.cursor/`
-3. Reload Cursor 窗口，在 Chat 里试 `/状态` 或描述 n8n 需求
+1. 克隆本仓库：`git clone https://github.com/unakira888/n8n.git`
+2. 用 Cursor **Open Folder** 打开克隆后的 `n8n` 目录
+3. 按 **[examples/CURSOR-5MIN-SETUP.md](examples/CURSOR-5MIN-SETUP.md)** 逐步安装（Git 克隆 → 复制 `examples/` → `.cursor/`）
+4. Reload Cursor 窗口，在 Chat 里描述 n8n 需求或输入 `/确认`
 
 ---
 
